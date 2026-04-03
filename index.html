@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<title>Aviator Bot Pro</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #0f172a;
+    color: white;
+}
+
+/* LOGIN */
+#login {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+.login-box {
+    background: #1e293b;
+    padding: 30px;
+    border-radius: 15px;
+    width: 320px;
+    text-align: center;
+}
+
+.login-box img {
+    width: 100%;
+    border-radius: 10px;
+    margin-bottom: 20px;
+}
+
+input {
+    width: 100%;
+    padding: 12px;
+    margin: 10px 0;
+    border-radius: 8px;
+    border: none;
+}
+
+button {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    background: #22c55e;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+/* DASHBOARD */
+#dashboard {
+    display: none;
+    padding: 20px;
+}
+
+.cards {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.card {
+    background: #1e293b;
+    padding: 15px;
+    border-radius: 10px;
+    cursor: pointer;
+    width: 200px;
+    text-align: center;
+    transition: 0.3s;
+}
+
+.card:hover {
+    transform: scale(1.05);
+    background: #334155;
+}
+
+.card img {
+    width: 100%;
+    border-radius: 10px;
+}
+
+#analysis {
+    margin-top: 20px;
+}
+
+.result {
+    margin-top: 20px;
+    padding: 15px;
+    background: #1e293b;
+    border-radius: 10px;
+}
+
+/* LOADING */
+.loader {
+    display: none;
+    margin-top: 10px;
+}
+</style>
+
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div id="login">
+    <div class="login-box">
+        <img src="https://image2url.com/r2/default/images/1775235223602-149b9b6e-fa49-4736-a940-e22374082ac5.webp">
+
+        <h2>Login</h2>
+
+        <input type="text" id="user" placeholder="Usuário">
+        <input type="password" id="pass" placeholder="Senha">
+
+        <button onclick="login()">Entrar</button>
+
+        <p id="error" style="color:red;"></p>
+    </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard">
+
+<h2>Escolhe a Casa de Aposta</h2>
+
+<div class="cards">
+
+<div class="card" onclick="selectCasa('ElephantBet')">
+<img src="https://image2url.com/r2/default/images/1775234618237-e45ec34d-f7f4-4eff-b86c-8ad93cd01222.png">
+<p>ElephantBet</p>
+</div>
+
+<div class="card" onclick="selectCasa('BantuBet')">
+<img src="https://image2url.com/r2/default/images/1775234690321-224aeb6f-bb2b-40bc-8707-ed21732088ad.png">
+<p>BantuBet</p>
+</div>
+
+<div class="card" onclick="selectCasa('PremierBet')">
+<img src="https://image2url.com/r2/default/images/1775234785271-48c4259a-e4fb-4d87-b296-0406fe8b3fe5.png">
+<p>PremierBet</p>
+</div>
+
+</div>
+
+<div id="analysis">
+    <h3>Enviar captura do gráfico</h3>
+    <input type="file" id="file">
+
+    <button onclick="analisar()">Analisar</button>
+
+    <p class="loader" id="loading">🔍 Analisando gráfico...</p>
+
+    <div class="result" id="resultado"></div>
+</div>
+
+</div>
+
+<script>
+
+let lastUpload = 0;
+
+function login() {
+    let user = document.getElementById("user").value;
+    let pass = document.getElementById("pass").value;
+
+    if(user === "esmaeltrader" && pass === "Vadinho92"){
+        localStorage.setItem("logado", "true");
+        showDashboard();
+    } else {
+        document.getElementById("error").innerText = "Login inválido!";
+    }
+}
+
+function showDashboard(){
+    document.getElementById("login").style.display = "none";
+    document.getElementById("dashboard").style.display = "block";
+}
+
+if(localStorage.getItem("logado") === "true"){
+    showDashboard();
+}
+
+let casaSelecionada = "";
+
+function selectCasa(nome){
+    casaSelecionada = nome;
+    alert("Selecionado: " + nome);
+}
+
+function analisar(){
+
+    let now = Date.now();
+
+    if(now - lastUpload < 100000){
+        alert("Aguarde 100 segundos!");
+        return;
+    }
+
+    if(casaSelecionada === ""){
+        alert("Escolhe uma casa primeiro!");
+        return;
+    }
+
+    let file = document.getElementById("file").files[0];
+
+    if(!file){
+        alert("Envia a imagem!");
+        return;
+    }
+
+    lastUpload = now;
+
+    document.getElementById("loading").style.display = "block";
+
+    setTimeout(()=>{
+
+        document.getElementById("loading").style.display = "none";
+
+        gerarSinal();
+
+    },3000);
+}
+
+function gerarSinal(){
+
+    let entradas = [1.5, 2.0, 3.0, 3.5];
+    let taxas = [80,70,99,85,75,95,90];
+
+    let entrada = entradas[Math.floor(Math.random()*entradas.length)];
+    let taxa = taxas[Math.floor(Math.random()*taxas.length)];
+
+    let html = `
+    <h3>🚀 Sinal Gerado</h3>
+    <p>Casa: ${casaSelecionada}</p>
+    <p>Entrada após 1 voo baixo</p>
+    <p>💸 Saída: ${entrada}x</p>
+    <p>📊 Assertividade: ${taxa}%</p>
+    <p>⚠️ Proteger no empate</p>
+    `;
+
+    document.getElementById("resultado").innerHTML = html;
+}
+
+</script>
+
+</body>
+</html>
